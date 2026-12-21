@@ -1,0 +1,52 @@
+name: jfw-local
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - data:/data/db
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - |
+          try { rs.status() } catch (e) {
+            if (e.code !== 94) throw e
+            rs.initiate({_id:"rs0", members:[{_id:0, host:"mongo:27017"}]})
+          }
+          quit(db.hello().isWritablePrimary ? 0 : 1)
+      interval: 5s
+      retries: 20
+  jobsforwomen:
+    build: .
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    env_file:
+      - path: ./backend/.env.smtp
+        required: false
+        format: raw
+    environment:
+      NODE_ENV: development
+      PORT: "8080"
+      SERVE_FRONTEND: "true"
+      APP_ORIGIN: http://127.0.0.1:8080
+      MONGODB_URI: mongodb://mongo:27017/jobsforwomen?replicaSet=rs0
+      MARKET_TRANSACTIONS: "true"
+      LOCAL_UPLOAD_DIR: /tmp/resumes
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        export AUTH_SECRET=$$(node -p "require('crypto').randomBytes(32).toString('hex')")
+        export OTP_HMAC_SECRET=$$(node -p "require('crypto').randomBytes(32).toString('hex')")
+        exec node dist-api/backend/server/index.js
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/ready').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      retries: 15
+volumes:
+  data:

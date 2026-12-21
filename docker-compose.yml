@@ -1,0 +1,79 @@
+name: jfw
+services:
+  mongo:
+    image: mongo:8.0
+    restart: unless-stopped
+    networks: [database]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: jfwAdmin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?Run setup first}
+      JFW_PASSWORD: ${MONGO_APP_PASSWORD:?Run setup first}
+      REPLICA_KEY: ${MONGO_REPLICA_KEY:?Run setup first}
+    volumes:
+      - database_data:/data/db
+      - ./deployment/mongo-ready.js:/opt/mongo-ready.js:ro
+    entrypoint:
+      - bash
+      - -ec
+      - |
+        umask 077
+        printf '%s' "$$REPLICA_KEY" > /run/jfw-rs-key
+        chown mongodb:mongodb /run/jfw-rs-key
+        chmod 400 /run/jfw-rs-key
+        exec /usr/local/bin/docker-entrypoint.sh mongod --replSet rs0 --keyFile /run/jfw-rs-key --bind_ip_all
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--norc", "/opt/mongo-ready.js"]
+      interval: 30s
+      timeout: 15s
+      start_period: 90s
+      retries: 5
+
+  jobsforwomen:
+    build: .
+    image: jfw-app:${JFW_RELEASE:-local}
+    restart: unless-stopped
+    env_file: .env.production
+    environment:
+      NODE_ENV: production
+      PORT: "80"
+      APP_ORIGIN: https://jobsforwomen.info
+      MONGODB_URI: mongodb://jfw:${MONGO_APP_PASSWORD:?Run setup first}@mongo:27017/jobsforwomen?authSource=jobsforwomen&replicaSet=rs0
+      MARKET_TRANSACTIONS: "true"
+      LOCAL_UPLOAD_DIR: /app/backend/.private
+    volumes:
+      - type: bind
+        source: /srv/jobsforwomen/resumes
+        target: /app/backend/.private
+        bind:
+          create_host_path: false
+    depends_on:
+      mongo:
+        condition: service_healthy
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "80"
+    networks: [proxy, database]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.jobsforwomen.rule=Host(`jobsforwomen.info`)
+      - traefik.http.routers.jobsforwomen.entrypoints=websecure
+      - traefik.http.routers.jobsforwomen.tls.certresolver=letsencrypt
+      - traefik.http.routers.jobsforwomen-www.rule=Host(`www.jobsforwomen.info`)
+      - traefik.http.routers.jobsforwomen-www.entrypoints=websecure
+      - traefik.http.routers.jobsforwomen-www.tls.certresolver=letsencrypt
+      - traefik.http.services.jobsforwomen.loadbalancer.server.port=80
+
+volumes:
+  database_data:
+
+networks:
+  database:
+    internal: true
+  proxy:
+    external: true
+    name: ${TRAEFIK_NETWORK:?Set TRAEFIK_NETWORK in .env}

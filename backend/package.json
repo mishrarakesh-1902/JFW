@@ -1,0 +1,40 @@
+{
+  "name": "@jfw/backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file=.env server/index.ts",
+    "build": "tsc -p tsconfig.server.json",
+    "start": "node --env-file-if-exists=.env dist-api/backend/server/index.js",
+    "migrate:trust-v1": "tsx server/migrate-trust-v1.ts",
+    "test:email": "tsx --env-file=.env server/test-email.ts",
+    "seed": "tsx --env-file=.env server/seed.ts"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.0",
+    "cookie-parser": "^1.4.0",
+    "cors": "^2.8.0",
+    "country-state-city": "^3.2.1",
+    "express": "^5.0.0",
+    "express-rate-limit": "^8.0.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.0",
+    "mongoose": "^8.0.0",
+    "multer": "^2.0.0",
+    "nodemailer": "^10.6.3",
+    "pdf-lib": "^1.17.1",
+    "pino": "^9.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "*",
+    "@types/cors": "*",
+    "@types/express": "*",
+    "@types/jsonwebtoken": "*",
+    "@types/multer": "*",
+    "@types/node": "*",
+    "@types/nodemailer": "^8.0.2",
+    "tsx": "^4.0.0",
+    "typescript": "^5.8.0"
+  }
+}

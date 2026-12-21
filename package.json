@@ -1,0 +1,36 @@
+{
+  "name": "job-for-women",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"npm:api\" \"npm:web\"",
+    "api": "npm run dev -w @jfw/backend",
+    "web": "npm run dev -w @jfw/frontend",
+    "build": "tsc --noEmit && npm run build --workspaces",
+    "start": "npm run start -w @jfw/backend",
+    "seed": "npm run seed -w @jfw/backend",
+    "test": "tsx --test tests/*.test.ts",
+    "test:browser": "playwright test",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.0",
+    "mongoose": "^8.0.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "*",
+    "@types/supertest": "*",
+    "concurrently": "^9.0.0",
+    "eslint": "^9.0.0",
+    "supertest": "^7.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.8.0",
+    "typescript-eslint": "^8.0.0"
+  },
+  "workspaces": [
+    "frontend",
+    "backend"
+  ]
+}
