@@ -15,7 +15,7 @@ import {
   UserRound,
 } from 'lucide-react'
 import { toast } from 'sonner'
-import { sectionsFor } from '../../shared/fields.js'
+import { minPasswordLength, sectionsFor } from '../../shared/fields.js'
 import { Brand } from './public.js'
 import { Badge, Button } from './components/ui/button.js'
 import {
@@ -380,7 +380,7 @@ function Settings({ user }: { user: User }) {
             name="password"
             type="password"
             autoComplete="new-password"
-            minLength={12}
+            minLength={minPasswordLength}
             required
           />
         </label>

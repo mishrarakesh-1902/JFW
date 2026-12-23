@@ -23,7 +23,7 @@ import { toast } from 'sonner'
 import { api, message, type User } from './lib.js'
 import { Brand } from './public.js'
 import { Button } from './components/ui/button.js'
-import { designations } from '../../shared/fields.js'
+import { designations, minPasswordLength } from '../../shared/fields.js'
 export function RolePage() {
   return (
     <>
@@ -33,7 +33,7 @@ export function RolePage() {
       </div>
       <main className="wrap roles">
         <h1>Choose how to get started</h1>
-        <p>Set up your Job for Women account.</p>
+        <p>Set up your Jobs for Women account.</p>
         <div className="two-col">
           {[
             [
@@ -119,10 +119,10 @@ export function AuthPage({ user }: { user?: User }) {
       issue('email', 'Enter a valid email address.')
     if (signup || reset) {
       if (
-        values.password.length < 12 ||
+        values.password.length < minPasswordLength ||
         new TextEncoder().encode(values.password).length > 72
       )
-        issue('password', 'Use at least 12 characters and at most 72 bytes.')
+        issue('password', `Use at least ${minPasswordLength} characters and at most 72 bytes.`)
       if (values.password !== values.confirmPassword)
         issue('confirmPassword', 'Passwords must match.')
     }
@@ -283,7 +283,7 @@ export function AuthPage({ user }: { user?: User }) {
                   ? 'We’ll email a reset link if an account exists.'
                   : reset
                     ? 'Use a strong password you haven’t used before.'
-                    : 'Sign in to your Job for Women workspace.'}
+                    : 'Sign in to your Jobs for Women workspace.'}
           </p>
           <form onSubmit={handleSubmit(submit)} noValidate>
             {signup && (

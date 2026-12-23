@@ -11,6 +11,7 @@ import {
   JobSeekerProfile,
 } from '../backend/server/models.js'
 import type { JobInput } from '../shared/marketplace.js'
+import { JobApplication } from '../backend/server/market-models.js'
 const origin = 'http://localhost:' + (process.env.JFW_TEST_WEB_PORT ?? '4173')
 const address = 'browser-candidate@example.com'
 
@@ -120,6 +121,7 @@ test('a published job travels from recruiter to candidate tracker and back to th
     expect((await reviewing.request.get('/api/v1/notifications')).status()).toBe(200)
     const poster = await hiring.newPage()
     await poster.goto('/app/analytics')
+    await expect(poster).toHaveTitle('Jobs for Women')
     await expect(poster).toHaveURL(origin + '/app')
     await expect(poster.locator('.sidebar .brand-mark img')).toHaveJSProperty('naturalWidth', 2000)
     await expect(poster.getByRole('link', { name: 'Hiring analytics' })).toHaveCount(0)
@@ -151,6 +153,7 @@ test('a published job travels from recruiter to candidate tracker and back to th
     expect((await seeking.request.get('/api/v1/jobs/' + jobId)).status()).toBe(404)
     const adminPage = await reviewing.newPage()
     await adminPage.goto('/app/users')
+    await expect(adminPage).toHaveTitle('Jobs for Women')
     await expect(adminPage.getByRole('heading', { name: 'Account management' })).toBeVisible()
     await expect(adminPage.locator('.sidebar .brand-mark img')).toHaveJSProperty('naturalWidth', 2000)
     const accountViews = adminPage.getByRole('group', { name: 'Account management views' })
@@ -230,6 +233,7 @@ test('a published job travels from recruiter to candidate tracker and back to th
     await expect(adminPage.getByText('published', { exact: true })).toBeVisible()
     const seeker = await seeking.newPage()
     await seeker.goto('/app/notifications')
+    await expect(seeker).toHaveTitle('Jobs for Women')
     await expect(seeker).toHaveURL(origin + '/app')
     await expect(seeker.locator('.sidebar .brand-mark img')).toHaveJSProperty('naturalWidth', 2000)
     await expect(seeker.getByRole('banner').getByLabel(/^Notifications/)).toHaveCount(0)
@@ -300,10 +304,10 @@ test('a published job travels from recruiter to candidate tracker and back to th
     expect(await submittedFrom.evaluate((input: HTMLInputElement) => input.validity.valid)).toBe(true)
     await submittedFrom.fill('')
     const applicationLink = poster.getByRole('link', { name: 'View application' })
-    const applicationTitle = poster.getByRole('link', { name: input.title })
+    const applicant = poster.getByRole('link', { name: 'Candidate Test', exact: true })
     await expect(applicationLink).toBeVisible()
-    await expect(applicationTitle).toHaveAttribute('href', (await applicationLink.getAttribute('href'))!)
-    await applicationTitle.click()
+    await expect(applicant).toHaveAttribute('href', (await applicationLink.getAttribute('href'))!)
+    await applicant.click()
     await expect(poster.getByRole('heading', { name: 'Resume', exact: true })).toBeVisible()
     await expect(poster.getByRole('button', { name: 'resume.pdf', exact: true })).toBeVisible()
     const [resumeDownload] = await Promise.all([
@@ -328,15 +332,23 @@ test('a published job travels from recruiter to candidate tracker and back to th
     await expect(navigation.getByRole('link', { name: 'Shortlisted candidates' })).toHaveCount(0)
     await expect(navigation.getByRole('link', { name: 'Interviews', exact: true })).toHaveCount(0)
     await navigation.getByRole('link', { name: 'Applicants' }).click()
-    const filters = poster.getByRole('group', { name: 'Applicant filters' })
-    await expect(filters.getByRole('button', { name: 'All applicants' })).toHaveAttribute('aria-pressed', 'true')
-    await filters.getByRole('button', { name: 'Shortlisted' }).click()
+    const view = poster.getByRole('combobox', { name: 'Applicant view' })
+    await expect(view).toHaveValue('')
+    await expect(view.getByRole('option')).toHaveText([
+      'All applicants', 'Shortlisted', 'Upcoming interviews', 'Interviewed',
+    ])
+    await poster.setViewportSize({ width: 390, height: 844 })
+    await view.selectOption({ label: 'Shortlisted' })
     await expect(poster).toHaveURL('/app/applicants?status=SHORTLISTED')
     await expect(poster.getByRole('heading', { name: 'Applicants' })).toBeVisible()
-    await expect(poster.getByRole('heading', { name: input.title })).toBeVisible()
-    await filters.getByRole('button', { name: 'Upcoming interviews' }).click()
+    await expect(applicant).toBeVisible()
+    await view.selectOption({ label: 'Upcoming interviews' })
     await expect(poster).toHaveURL('/app/applicants?status=INTERVIEW_SCHEDULED&sort=interview')
     await expect(poster.getByRole('heading', { name: 'No upcoming interviews' })).toBeVisible()
+    await view.selectOption({ label: 'All applicants' })
+    await expect(poster).toHaveURL('/app/applicants')
+    await expect(applicant).toBeVisible()
+    await poster.setViewportSize({ width: 1366, height: 900 })
     await poster.goto(applicationPath)
     const day = new Date(Date.now() + 86400000).toISOString().slice(0, 10)
     const interviewDate = poster.getByLabel('Interview date and time')
@@ -354,16 +366,16 @@ test('a published job travels from recruiter to candidate tracker and back to th
     expect(scheduled.request().postDataJSON().at).toBe(day + 'T04:15:00.000Z')
     await poster.goto('/app/interviews')
     await expect(poster).toHaveURL('/app/applicants?status=INTERVIEW_SCHEDULED&sort=interview')
-    await expect(poster.getByRole('heading', { name: input.title })).toBeVisible()
-    await poster.getByRole('link', { name: input.title, exact: true }).click()
+    await expect(view).toHaveValue('INTERVIEW_SCHEDULED')
+    await applicant.click()
     await poster.getByLabel('Update status').selectOption('INTERVIEW_COMPLETED')
     await poster.getByRole('button', { name: 'Update status' }).click()
     await expect(poster.getByText('Status updated.', { exact: true })).toBeVisible()
     await poster.getByRole('link', { name: /Back to applications/ }).click()
-    await expect(filters.getByRole('button', { name: 'Upcoming interviews' })).toHaveAttribute('aria-pressed', 'true')
-    await filters.getByRole('button', { name: 'Interviewed' }).click()
+    await expect(view).toHaveValue('INTERVIEW_SCHEDULED')
+    await view.selectOption({ label: 'Interviewed' })
     await expect(poster).toHaveURL('/app/applicants?status=INTERVIEW_COMPLETED')
-    await expect(poster.getByRole('heading', { name: input.title })).toBeVisible()
+    await expect(applicant).toBeVisible()
 
     await RecruiterProfile.updateOne({ user: recruiter.id }, { status: 'DRAFT' })
     await poster.goto('/app/get-started')
@@ -372,7 +384,7 @@ test('a published job travels from recruiter to candidate tracker and back to th
     await poster.goto('/app/shortlisted')
     await expect(poster).toHaveURL('/app/applicants?status=SHORTLISTED')
     await expect(poster.getByRole('heading', { name: 'No shortlisted candidates yet' })).toBeVisible()
-    await filters.getByRole('button', { name: 'Upcoming interviews' }).click()
+    await view.selectOption({ label: 'Upcoming interviews' })
     await expect(poster.getByRole('heading', { name: 'No upcoming interviews' })).toBeVisible()
     await poster.getByRole('link', { name: 'Manage jobs' }).click()
     await expect(poster.getByRole('heading', { name: 'Manage jobs' })).toBeVisible()
@@ -398,6 +410,44 @@ test.afterAll(async () => {
   await mongoose.connection.dropDatabase()
   await mongoose.disconnect()
 })
+test('mobile application tracker filters by status and archive from one dropdown', async ({ page }) => {
+  const password = 'tracker-test-password'
+  const candidate = await User.create({
+    firstName: 'Tracker', lastName: 'Test', email: 'tracker@example.com',
+    role: 'JOB_SEEKER', verifiedAt: new Date(), passwordHash: await bcrypt.hash(password, 4),
+  })
+  await JobSeekerProfile.create({ user: candidate.id })
+  await JobApplication.create({
+    candidate: candidate.id, job: new mongoose.Types.ObjectId(),
+    organization: new mongoose.Types.ObjectId(), recruiter: new mongoose.Types.ObjectId(),
+    reference: 'TRACKER-1', status: 'SUBMITTED', submittedAt: new Date(),
+    input: {}, jobSnapshot: { title: 'Studio assistant', company: 'Studio' },
+  })
+  const login = await page.request.post('/api/v1/auth/login', {
+    headers: { Origin: origin },
+    data: { email: candidate.email, role: candidate.role, password },
+  })
+  expect(login.status()).toBe(200)
+  const path = '/app/find-jobs/applications'
+  await page.goto(path + '?company=Studio&page=2')
+  const status = page.getByRole('combobox', { name: /status/i })
+  await expect(status).toHaveValue('')
+  await status.selectOption({ label: 'Submitted' })
+  await expect(page).toHaveURL(path + '?company=Studio&status=SUBMITTED')
+  const job = page.getByRole('link', { name: 'Studio assistant' })
+  await expect(job).toBeVisible()
+  await status.selectOption({ label: 'Shortlisted' })
+  await expect(page.getByRole('heading', { name: 'No applications here' })).toBeVisible()
+  await status.selectOption({ label: 'Archived' })
+  await expect(page).toHaveURL(path + '?company=Studio&archived=true')
+  await page.getByRole('button', { name: 'Apply filters' }).click()
+  await expect(page).toHaveURL(/company=Studio&sort=recent/)
+  await expect(status).toHaveValue('archived')
+  await status.selectOption({ label: 'All applications' })
+  await expect(page).toHaveURL(path + '?company=Studio&sort=recent')
+  await expect(job).toBeVisible()
+})
+
 test('platform analytics renders interactive pie charts and filters historical periods', async ({ page }) => {
   const password = 'analytics-browser-password'
   const passwordHash = await bcrypt.hash(password, 4)
@@ -452,6 +502,12 @@ test('mobile signup navigation, email verification, onboarding drafts, and works
   await expect(page.getByLabel('Mobile number with country code')).toHaveValue(
     '+91',
   )
+  const password = page.locator('input[name="password"]')
+  const lengthError = page.getByText('Use at least 6 characters and at most 72 bytes.')
+  await password.fill('abcde')
+  await expect(lengthError).toBeVisible()
+  await password.fill('abcdef')
+  await expect(lengthError).toBeHidden()
   const response = await page.request.post('/api/v1/auth/register/job-seeker', {
     headers: { Origin: origin },
     data: {
@@ -459,8 +515,8 @@ test('mobile signup navigation, email verification, onboarding drafts, and works
       lastName: 'Candidate',
       email: address,
       phone: '+919876543210',
-      password: 'example-test-secret',
-      confirmPassword: 'example-test-secret',
+      password: 'abcdef',
+      confirmPassword: 'abcdef',
       accept: true,
     },
   })

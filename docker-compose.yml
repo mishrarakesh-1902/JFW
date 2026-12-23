@@ -32,8 +32,8 @@ services:
     build: .
     image: jfw-app:${JFW_RELEASE:-local}
     restart: unless-stopped
-    env_file: .env.production
-    environment:
+    env_file: .env
+    environment:  
       NODE_ENV: production
       PORT: "80"
       APP_ORIGIN: https://jobsforwomen.info
@@ -51,7 +51,7 @@ services:
         condition: service_healthy
     sysctls:
       net.ipv4.ip_unprivileged_port_start: "80"
-    networks: [proxy, database]
+    networks: [database , outbound]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
@@ -66,6 +66,10 @@ services:
       - traefik.http.routers.jobsforwomen-www.rule=Host(`www.jobsforwomen.info`)
       - traefik.http.routers.jobsforwomen-www.entrypoints=websecure
       - traefik.http.routers.jobsforwomen-www.tls.certresolver=letsencrypt
+      - traefik.http.routers.jobsforwomen-www.middlewares=jobsforwomen-redirect
+      - 'traefik.http.middlewares.jobsforwomen-redirect.redirectregex.regex=(?i)^https://www[.]jobsforwomen[.]info(:[0-9]+)?(/.*)$'
+      - 'traefik.http.middlewares.jobsforwomen-redirect.redirectregex.replacement=https://jobsforwomen.info$${2}'
+      - traefik.http.middlewares.jobsforwomen-redirect.redirectregex.permanent=true
       - traefik.http.services.jobsforwomen.loadbalancer.server.port=80
 
 volumes:
@@ -74,6 +78,5 @@ volumes:
 networks:
   database:
     internal: true
-  proxy:
-    external: true
-    name: ${TRAEFIK_NETWORK:?Set TRAEFIK_NETWORK in .env}
+  outbound:
+    driver: bridge

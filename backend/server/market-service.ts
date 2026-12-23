@@ -400,7 +400,7 @@ export async function notify(
     {
       $setOnInsert: {
         user,
-        subject: email?.subject ?? 'Job for Women update',
+        subject: email?.subject ?? 'Jobs for Women update',
         body:
           (email ? email.body + '\n\nView your application\n' : message + '\n') +
           new URL(link, origin).href,
@@ -589,7 +589,7 @@ export async function deliverMarketEmail(send = mail) {
       )
         await send(
           user.email,
-          message.subject ?? 'Job for Women update',
+          message.subject ?? 'Jobs for Women update',
           message.body ?? '',
           message.key,
         )

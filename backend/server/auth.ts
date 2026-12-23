@@ -4,6 +4,7 @@ import mongoose from 'mongoose'
 import bcrypt from 'bcryptjs'
 import { rateLimit } from 'express-rate-limit'
 import { z } from 'zod'
+import { minPasswordLength } from '../../shared/fields.js'
 import {
   User,
   JobSeekerProfile,
@@ -40,7 +41,7 @@ export const phone = z
   .regex(/^\+[1-9]\d{6,14}$/, 'Enter an international phone number.')
 export const password = z
   .string()
-  .min(12)
+  .min(minPasswordLength)
   .max(72)
   .refine((v) => Buffer.byteLength(v) <= 72, 'Password exceeds 72 bytes.')
 const name = z.string().trim().min(1).max(80)
@@ -160,7 +161,7 @@ async function challenge(user: InstanceType<typeof User>) {
     await reserveOtpSend('email:' + user.email, now)
     await mail(
       user.email,
-      'Verify your Job for Women email',
+      'Verify your Jobs for Women email',
       `Your verification code is ${code}. It expires in ${otpConfig.ttl / 60000} minutes.`,
     )
   } catch (error) {
@@ -391,8 +392,8 @@ auth.post('/verify-email', authenticate, async (req, res) => {
     try {
       await mail(
         verified.email,
-        'Your Job for Women account has been created',
-        'Your email is verified and your Job for Women account has been created successfully. Sign in to complete your profile and submit it for admin review. We’ll email you separately when your profile is approved.',
+        'Your Jobs for Women account has been created',
+        'Your email is verified and your Jobs for Women account has been created successfully. Sign in to complete your profile and submit it for admin review. We’ll email you separately when your profile is approved.',
       )
     } catch {
       log.warn('Account creation confirmation email could not be sent')
@@ -508,7 +509,7 @@ auth.post('/settings/email-change', ...emailChangeAccess, identityLimit, async (
     await reserveOtpSend('email:' + data.email, now)
     await mail(
       data.email,
-      'Verify your new Job for Women email',
+      'Verify your new Jobs for Women email',
       `Your verification code is ${code}. It expires in ${otpConfig.ttl / 60000} minutes.`,
     )
   } catch (error) {
@@ -583,7 +584,7 @@ auth.post('/forgot-password', identityLimit, async (req, res) => {
     try {
       await mail(
         address,
-        'Reset your Job for Women password',
+        'Reset your Jobs for Women password',
         origin +
           '/reset-password?' +
           new URLSearchParams({ email: address, token: raw }),

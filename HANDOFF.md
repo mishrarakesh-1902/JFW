@@ -1,4 +1,4 @@
-# Jobs For Women | AWS Linux handoff
+# Jobs for Women | AWS Linux handoff
 
 Use a dedicated directory on the existing Docker host. This is a source release. Docker builds the app on the host. Never replace an existing production database or secrets with a fresh installation.
 
@@ -29,6 +29,18 @@ In a trusted Bash terminal, set the administrator email and enter a strong uniqu
     docker compose run --rm --no-deps -e ADMIN_EMAIL -e ADMIN_PASSWORD jobsforwomen node dist-api/backend/server/seed.js
     unset ADMIN_EMAIL ADMIN_PASSWORD
 
+## Redirect www before login
+
+The four redirect labels in `docker-compose.yml` apply only to the www router. Traefik redirects browsers to `https://jobsforwomen.info` before login and preserves the path and query string. Keep HTTPS certificates valid for both domains. Compose passes the escaped capture reference `$${2}` to Traefik as `${2}`.
+
+On an existing server with local Compose edits, merge only the four labels containing `jobsforwomen-redirect` under the application service. Preserve the server's environment file, resume mount and networks. Confirm that Traefik can reach the recreated container through a shared network. For this label-only update, run these commands from the deployed project directory.
+
+    docker compose config -q && docker compose up -d --no-deps --no-build --force-recreate --wait jobsforwomen
+    curl -sS -IL --max-redirs 3 'https://www.jobsforwomen.info/login?next=%2Fapp%2Fprofile'
+    curl -sS -I https://jobsforwomen.info/login
+
+Expect a 301 to `https://jobsforwomen.info/login?next=%2Fapp%2Fprofile` followed by a 200. Direct visits to the main login page should return 200. Reload any previously opened www tabs before signing in.
+
 ## Acceptance checks
 
     docker compose ps
@@ -36,7 +48,7 @@ In a trusted Bash terminal, set the administrator email and enter a strong uniqu
     curl -I https://www.jobsforwomen.info/
     curl -fsS https://jobsforwomen.info/api/v1/ready
 
-Configure the www redirect at the proxy if needed. The app accepts writes from https://jobsforwomen.info. Check that Traefik uses the shared network and excludes unlabeled services by default. With approval, send one test to a controlled address using the following command after replacing the example recipient.
+Check that Traefik uses the shared network and excludes unlabeled services by default. With approval, send one test to a controlled address using the following command after replacing the example recipient.
 
     docker compose exec -e SMTP_TEST_TO=recipient@example.com jobsforwomen node dist-api/backend/server/test-email.js
 

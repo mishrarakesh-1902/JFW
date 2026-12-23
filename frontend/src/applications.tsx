@@ -456,19 +456,21 @@ function PersonSummary({ person }: { person?: Person }) {
     </dl>
   )
 }
-const tabs: [string, string][] = [
+const trackerOptions: [string, string][] = [
   ['', 'All applications'],
   ['DRAFT', 'In progress'],
   ['SUBMITTED', 'Submitted'],
   ['UNDER_REVIEW', 'Under review'],
   ['SHORTLISTED', 'Shortlisted'],
   ['INTERVIEW_SCHEDULED', 'Interviews'],
+  ['INTERVIEW_COMPLETED', 'Interview completed'],
   ['OFFER_RECEIVED', 'Open offers'],
   ['OFFER_ACCEPTED', 'Accepted offers'],
   ['OFFER_DECLINED', 'Declined offers'],
   ['SELECTED', 'Selected'],
   ['REJECTED', 'Rejected'],
   ['WITHDRAWN', 'Withdrawn'],
+  ['CLOSED', 'Closed'],
   ['archived', 'Archived'],
 ]
 export function Stats({
@@ -545,6 +547,13 @@ function ApplicationList({
 }) {
   const { params, set, apply } = useFilters()
   const { pathname, search } = useLocation()
+  const archived = params.get('archived') === 'true'
+  const otherFilters = new URLSearchParams(params)
+  if (role === 'candidate') {
+    otherFilters.delete('page')
+    otherFilters.delete('status')
+    otherFilters.delete('archived')
+  }
   const queue = role === 'recruiter'
     ? recruiterFilters.find((filter) =>
         filter.status === (params.get('status') ?? '') &&
@@ -590,90 +599,73 @@ function ApplicationList({
         }
       />
       {role === 'recruiter' && (
-        <div className="inline market-tabs" role="group" aria-label="Applicant filters">
-          {recruiterFilters.map((filter) => (
-            <Button
-              key={filter.status}
-              aria-pressed={queue === filter}
-              variant={queue === filter ? 'primary' : 'secondary'}
-              onClick={() => {
-                const next = new URLSearchParams(params)
-                next.delete('page')
-                if (filter.status) next.set('status', filter.status)
-                else next.delete('status')
-                if (filter.sort) next.set('sort', filter.sort)
-                else if (next.get('sort') === 'interview') next.delete('sort')
+        <label className="field applicant-view">
+          Applicant view
+          <select
+            value={queue?.status ?? 'custom'}
+            onChange={(event) => {
+              const filter = recruiterFilters.find((item) => item.status === event.target.value)
+              if (!filter) return
+              const next = new URLSearchParams(params)
+              next.delete('page')
+              if (filter.status) next.set('status', filter.status)
+              else next.delete('status')
+              if (filter.sort) next.set('sort', filter.sort)
+              else if (next.get('sort') === 'interview') next.delete('sort')
+              set(next)
+            }}
+          >
+            {!queue && <option value="custom" disabled hidden>Custom filters</option>}
+            {recruiterFilters.map(({ status, title }) => (
+              <option key={status} value={status}>{title}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {role === 'candidate' && <Stats stats={stats.data} items={candidateStats} />}
+      <form
+        key={otherFilters.toString()}
+        className="panel filters"
+        onSubmit={apply}
+      >
+        {role === 'candidate' && (
+          <label className="field">
+            Application status
+            <select
+              name={archived ? undefined : 'status'}
+              value={archived ? 'archived' : params.get('status') ?? ''}
+              onChange={(event) => {
+                const status = event.target.value
+                const next = new URLSearchParams(otherFilters)
+                if (status === 'archived') next.set('archived', 'true')
+                else if (status) next.set('status', status)
                 set(next)
               }}
             >
-              {filter.title}
-            </Button>
-          ))}
-        </div>
-      )}
-      {role === 'candidate' && (
-        <>
-          <Stats stats={stats.data} items={candidateStats} />
-          <div className="inline market-tabs">
-            {tabs.map(([id, title]) => (
-              <Button
-                key={id}
-                variant={
-                  (
-                    id === 'archived'
-                      ? params.get('archived') === 'true'
-                      : (params.get('status') ?? '') === id &&
-                        params.get('archived') !== 'true'
-                  )
-                    ? 'primary'
-                    : 'secondary'
-                }
-                onClick={() => {
-                  const next = new URLSearchParams(params)
-                  next.delete('page')
-                  next.delete('status')
-                  next.delete('archived')
-                  if (id === 'archived') next.set('archived', 'true')
-                  else if (id) next.set('status', id)
-                  set(next)
-                }}
-              >
-                {title}
-              </Button>
-            ))}
-          </div>
-        </>
-      )}
-      <form
-        key={params.toString()}
-        className="panel filters"
-        onSubmit={(event) => {
-          const active = params.get('archived')
-          if (active) {
-            const hidden = document.createElement('input')
-            hidden.type = 'hidden'
-            hidden.name = 'archived'
-            hidden.value = active
-            event.currentTarget.append(hidden)
-          }
-          apply(event)
-        }}
-      >
+              {trackerOptions.map(([id, title]) => (
+                <option key={id} value={id}>{title}</option>
+              ))}
+            </select>
+            {archived && <input type="hidden" name="archived" value="true" />}
+          </label>
+        )}
         <Input label="Search" name="q" value={params.get('q') ?? undefined} />
         <Input
           label="Company"
           name="company"
           value={params.get('company') ?? undefined}
         />
-        <Select
-          label="Status"
-          name="status"
-          options={stages
-            .filter((status) => role === 'candidate' || status !== 'DRAFT')
-            .map((status) => [status, label(status)])}
-          empty="Any status"
-          value={params.get('status') ?? undefined}
-        />
+        {role !== 'candidate' && (
+          <Select
+            label="Status"
+            name="status"
+            options={stages
+              .filter((status) => status !== 'DRAFT')
+              .map((status) => [status, label(status)])}
+            empty="Any status"
+            value={params.get('status') ?? undefined}
+          />
+        )}
         <Select
           label="Employment"
           name="employment"

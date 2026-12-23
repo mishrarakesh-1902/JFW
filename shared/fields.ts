@@ -1,4 +1,6 @@
 import { z } from 'zod'
+export const minPasswordLength = 6
+
 export type Field = {
   key: string
   label: string

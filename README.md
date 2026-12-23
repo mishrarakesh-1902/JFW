@@ -1,9 +1,9 @@
 
-# Job for Women
+# Jobs for Women
 
 For AWS deployment use [HANDOFF.md](HANDOFF.md). The Compose stack includes authenticated MongoDB and Amazon SES SMTP configuration. Gmail instructions below are for local development.
 
-Job for Women supports candidate onboarding, organization verification, job discovery, hiring, and administrative moderation. This repository contains the React and TypeScript frontend, the Express API, and the MongoDB persistence layer.
+Jobs for Women supports candidate onboarding, organization verification, job discovery, hiring, and administrative moderation. This repository contains the React and TypeScript frontend, the Express API, and the MongoDB persistence layer.
 
 ## Run the frontend and backend separately
 
@@ -81,8 +81,8 @@ The data model includes User, JobSeekerProfile, RecruiterProfile, Organization, 
 ## Gmail SMTP
 
 1. Turn on [Google 2-Step Verification](https://support.google.com/accounts/answer/185839).
-2. Open [Google App Passwords](https://myaccount.google.com/apppasswords), name the password **Job for Women**, and create it.
-3. Edit `backend/.env`. Set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER` to the full Gmail address, `SMTP_PASS` to the App Password, and `EMAIL_FROM_NAME="Job for Women"`. Port 587 also works and requires STARTTLS.
+2. Open [Google App Passwords](https://myaccount.google.com/apppasswords), name the password **Jobs for Women**, and create it.
+3. Edit `backend/.env`. Set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER` to the full Gmail address, `SMTP_PASS` to the App Password, and `EMAIL_FROM_NAME="Jobs for Women"`. Port 587 also works and requires STARTTLS.
 4. From `backend`, run `npm.cmd run test:email`. It sends one message to the configured Gmail inbox. Restart the backend and register with an inbox you control. Verify the OTP, and try Forgot Password or approve a test profile as an administrator to exercise the other messages.
 
 SMTP supports delivery retries through the existing notification outbox. A stable Message-ID helps correlate retries. Gmail acceptance does not guarantee inbox placement or duplicate suppression.

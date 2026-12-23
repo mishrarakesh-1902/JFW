@@ -355,7 +355,7 @@ admin.post('/users/:id/:action', async (req, res) => {
       })
     }
     const message =
-      'Your Job for Women account update: ' +
+      'Your Jobs for Women account update: ' +
       newState.toLowerCase().replaceAll('_', ' ') +
       '.' +
       (reason ? ' ' + reason : '')

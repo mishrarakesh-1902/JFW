@@ -17,7 +17,7 @@ const testUploads = mkdtempSync(join(tmpdir(), 'jfw-uploads-'))
 process.env.LOCAL_UPLOAD_DIR = testUploads
 const { app } = await import('../backend/server/app.js')
 const { digest, origin, smtpConfig } = await import('../backend/server/core.js')
-const { otpDigest } = await import('../backend/server/auth.js')
+const { otpDigest, password } = await import('../backend/server/auth.js')
 const { detect } = await import('../backend/server/assets.js')
 const { profiles } = await import('../backend/server/profile.js')
 const { User, EmailVerificationChallenge, PasswordResetToken, AuditLog } =
@@ -40,7 +40,7 @@ after(async () => {
 const agent = () => request.agent(app)
 const originHeader = (req: request.Test) => req.set('Origin', origin)
 const base = '/api/v1'
-const secret = 'test-password-1234'
+const secret = 'test42'
 const userData = (email: string) => ({
   firstName: 'Jane',
   lastName: 'Doe',
@@ -67,6 +67,12 @@ const verify = async (client: ReturnType<typeof agent>, address: string) => {
     .expect(200)
   return user
 }
+test('passwords require at least six characters and at most 72 bytes', () => {
+  assert.equal(password.safeParse('abcde').success, false)
+  assert.equal(password.safeParse('abcdef').success, true)
+  assert.equal(password.safeParse('é'.repeat(36)).success, true)
+  assert.equal(password.safeParse('é'.repeat(36) + 'a').success, false)
+})
 test('validates private upload signatures and candidate profile fields', () => {
   assert.equal(detect(Buffer.from('%PDF-1.4'), 'resume'), 'application/pdf')
   assert.equal(detect(Buffer.from('spoofed'), 'resume'), undefined)
@@ -333,7 +339,7 @@ function configureTestSmtp(port: number) {
     String(port),
     'sender@example.com',
     'fixture password',
-    'Job for Women',
+    'Jobs for Women',
   ]
   smtpKeys.forEach((key, i) => {
     process.env[key] = values[i]
@@ -469,15 +475,15 @@ test('a real generated challenge sent through SMTP replaces the previous challen
         text: string
       }) => {
         assert.deepEqual(payload.from, {
-          name: 'Job for Women',
+          name: 'Jobs for Women',
           address: 'support@jobsforwomen.info',
         })
         assert.equal(payload.to, address)
-        if (payload.subject === 'Your Job for Women account has been created') {
+        if (payload.subject === 'Your Jobs for Women account has been created') {
           confirmations.push(payload.text)
           return { accepted: [address], rejected: [] }
         }
-        assert.equal(payload.subject, 'Verify your Job for Women email')
+        assert.equal(payload.subject, 'Verify your Jobs for Women email')
         const code = /is (\d{6})\./.exec(payload.text)?.[1]
         assert.ok(code)
         issued.push(code)

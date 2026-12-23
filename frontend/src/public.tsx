@@ -22,7 +22,7 @@ export function Brand() {
       <span className="brand-mark" aria-hidden="true">
         <img src={logo} alt="" width={2000} height={2000} />
       </span>
-      Job for Women
+      Jobs for Women
     </Link>
   )
 }

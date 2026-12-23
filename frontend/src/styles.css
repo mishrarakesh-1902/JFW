@@ -899,6 +899,10 @@ progress::-webkit-progress-value {
 .filters .field {
   margin: 0;
 }
+.applicant-view {
+  width: min(100%, 22rem);
+  margin-bottom: 0;
+}
 .table-scroll {
   max-width: 100%;
   overflow-x: auto;
