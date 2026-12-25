@@ -118,7 +118,11 @@ function FieldInput({
             aria-label={'Choose ' + field.label.toLowerCase()}
             value=""
             disabled={selected.length >= 50}
-            onChange={(event) => add(event.target.value)}
+            onChange={(event) => {
+              const next = event.target.value
+              if (field.key === 'languages' && next === 'Other') return
+              add(next)
+            }}
           >
             <option value="">Choose {field.label.toLowerCase()}</option>
             {options.filter((item) => !selected.includes(item)).map((item) => (
@@ -129,7 +133,7 @@ function FieldInput({
         <div className="tag-entry">
           <input
             id={uid}
-            placeholder="Type a value"
+            placeholder={field.key === 'languages' ? 'Enter another language' : 'Type a value'}
             maxLength={120}
             value={tag}
             onChange={(e) => setTag(e.target.value)}
@@ -145,7 +149,7 @@ function FieldInput({
             add(tag)
             setTag('')
           }}>
-            Add
+            {field.key === 'languages' ? 'Add language' : 'Add'}
           </Button>
         </div>
         {selected.length > 0 && (
@@ -173,6 +177,9 @@ function FieldInput({
         options={options}
         required={field.required}
         maxLength={250}
+        customOptionLabel={
+          field.key === 'qualification' ? 'Enter another qualification' : undefined
+        }
         value={asText(value)}
         onChange={(next) => change(next || undefined)}
       />
@@ -229,7 +236,7 @@ function FieldInput({
 }
 const profilePrompts: Record<string, string> = {
   name: 'Please enter your full name.',
-  phone: 'Please enter your mobile number with the country code, such as +919876543210.',
+  phone: 'Please enter a valid 10-digit Indian mobile number.',
   state: 'Please select your state.',
   city: 'Please select your city.',
   skills: 'Please add at least one skill.',
@@ -500,7 +507,7 @@ export function Onboarding({
   const defaults: Record<string, Values> = {
     personal: {
       name: user.firstName + ' ' + user.lastName,
-      phone: user.phone,
+      phone: user.phone?.replace(/^\+91/, ''),
     },
     recruiter: {
       name: user.firstName + ' ' + user.lastName,

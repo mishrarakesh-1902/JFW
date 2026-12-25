@@ -11,6 +11,7 @@ const user = new Schema(
     lastName: { type: String, required: true },
     email: { type: String, unique: true, required: true },
     phone: String,
+    referralSource: String,
     passwordHash: { type: String, select: false, required: true },
     role: {
       type: String,

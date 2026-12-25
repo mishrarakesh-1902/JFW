@@ -11,6 +11,7 @@ export function ChoiceInput({
   empty,
   required = false,
   maxLength = 150,
+  customOptionLabel = 'Enter another value',
 }: {
   label: string
   options: readonly string[]
@@ -20,6 +21,7 @@ export function ChoiceInput({
   empty?: string
   required?: boolean
   maxLength?: number
+  customOptionLabel?: string
 }) {
   const id = useId()
   const [localValue, setLocalValue] = useState(value)
@@ -47,7 +49,7 @@ export function ChoiceInput({
       >
         <option value="">{empty ?? 'Select ' + label.toLowerCase()}</option>
         {options.map((option) => <option key={option}>{option}</option>)}
-        <option value={customOption}>Enter another value</option>
+        <option value={customOption}>{customOptionLabel}</option>
       </select>
       {custom && (
         <input

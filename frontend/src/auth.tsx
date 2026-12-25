@@ -70,6 +70,8 @@ const formSchema = z.object({
   firstName: z.string(),
   lastName: z.string(),
   phone: z.string(),
+  referralSource: z.string(),
+  referralOther: z.string(),
   company: z.string(),
   designation: z.string(),
   custom: z.string(),
@@ -78,6 +80,16 @@ const formSchema = z.object({
   role: z.string(),
 })
 type Form = z.infer<typeof formSchema>
+const referralSources = [
+  'Google search',
+  'Instagram',
+  'LinkedIn',
+  'Facebook',
+  'Friend or colleague',
+  'College or training institute',
+  'Advertisement',
+  'Other',
+]
 export function AuthPage({ user }: { user?: User }) {
   const { pathname } = useLocation()
   const { role } = useParams()
@@ -139,8 +151,12 @@ export function AuthPage({ user }: { user?: User }) {
           issue(field, 'This field is required.')
       if (poster && values.designation === 'Other' && !values.custom.trim())
         issue('custom', 'Enter your designation.')
-      if (!/^\+[1-9]\d{6,14}$/.test(values.phone))
-        issue('phone', 'Enter a country code and number.')
+      if (!/^[6-9]\d{9}$/.test(values.phone))
+        issue('phone', 'Enter a valid 10-digit Indian mobile number.')
+      if (!values.referralSource.trim())
+        issue('referralSource', 'Please tell us how you heard about us.')
+      if (values.referralSource === 'Other' && !values.referralOther.trim())
+        issue('referralOther', 'Please tell us how you heard about us.')
       if (!values.accept)
         issue('accept', 'Accept the terms and privacy notice to continue.')
     }
@@ -160,7 +176,9 @@ export function AuthPage({ user }: { user?: User }) {
       confirmPassword: '',
       firstName: '',
       lastName: '',
-      phone: '+91',
+      phone: '',
+      referralSource: '',
+      referralOther: '',
       company: '',
       designation: '',
       custom: '',
@@ -203,6 +221,10 @@ export function AuthPage({ user }: { user?: User }) {
         email: data.email.trim(),
         designation:
           data.designation === 'Other' ? data.custom : data.designation,
+        referralSource:
+          data.referralSource === 'Other'
+            ? data.referralOther
+            : data.referralSource,
         token: params.get('token'),
       }
       if (!poster) {
@@ -309,7 +331,28 @@ export function AuthPage({ user }: { user?: User }) {
                 'email',
               )}
             {signup &&
-              field('phone', 'Mobile number with country code', 'tel', 'tel')}
+              field('phone', 'Mobile number', 'tel', 'tel')}
+            {signup && (
+              <>
+                <label className="field">
+                  Where did you hear about us?
+                  <select
+                    {...register('referralSource')}
+                    aria-invalid={!!errors.referralSource}
+                  >
+                    <option value="">Select an option</option>
+                    {referralSources.map((item) => (
+                      <option key={item}>{item}</option>
+                    ))}
+                  </select>
+                  {errors.referralSource && (
+                    <small className="error">{errors.referralSource.message}</small>
+                  )}
+                </label>
+                {watch('referralSource') === 'Other' &&
+                  field('referralOther', 'Please specify')}
+              </>
+            )}
             {signup && poster && (
               <>
                 {field('company', 'Company or organization')}

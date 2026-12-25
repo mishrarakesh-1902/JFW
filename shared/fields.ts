@@ -144,7 +144,7 @@ function schema(field: Field, complete: boolean): z.ZodType {
       value = z.email().max(254)
       break
     case 'phone':
-      value = z.string().regex(/^\+[1-9]\d{6,14}$/)
+      value = z.string().regex(/^(?:\+91)?[6-9]\d{9}$/)
       break
     case 'date':
       value = z.iso.date()

@@ -45,20 +45,28 @@ export const locations = [...new Set([...allCities, ...states])].sort()
 export const countries = ['India', 'Australia', 'Bangladesh', 'Canada', 'Germany', 'Nepal', 'Singapore', 'Sri Lanka', 'United Arab Emirates', 'United Kingdom', 'United States']
 export const qualifications = [
   'Class 10', 'Class 12', 'ITI', 'Diploma', 'BA', 'BBA', 'BCA', 'BCom',
-  'BEd', 'BE', 'BSc', 'BTech', 'LLB', 'MBBS', "Other bachelor's degree",
+  'BEd', 'BE', 'BSc', 'BTech', 'LLB', 'MBBS',
   'MA', 'MBA', 'MCA', 'MCom', 'MEd', 'MSc', 'MTech',
-  "Other master's degree", 'Postgraduate diploma', 'PhD', 'Professional certification',
+  'Postgraduate diploma', 'PhD', 'Professional certification',
 ]
 export const languages = [
   'Assamese', 'Bengali', 'English', 'Gujarati', 'Hindi', 'Kannada', 'Kashmiri',
   'Konkani', 'Malayalam', 'Marathi', 'Nepali', 'Odia', 'Punjabi', 'Sanskrit',
-  'Sindhi', 'Tamil', 'Telugu', 'Urdu',
+  'Sindhi', 'Tamil', 'Telugu', 'Urdu', 'Other',
 ]
 export const skills = [
-  'Accounting', 'Communication', 'Customer Service', 'Data Analysis', 'Data Entry',
-  'Digital Marketing', 'Graphic Design', 'Java', 'JavaScript', 'Microsoft Excel',
-  'Microsoft Office', 'Project Management', 'Python', 'Recruitment', 'Sales', 'SQL',
-  'Teaching', 'Writing',
+  'Accounting', 'Adobe Photoshop', 'Amazon Web Services', 'Android Development',
+  'Angular', 'AutoCAD', 'Bookkeeping', 'Brand Management', 'Business Analysis',
+  'Canva', 'C', 'C#', 'C++', 'Communication', 'Content Writing', 'Copywriting',
+  'Customer Service', 'Cybersecurity', 'Data Analysis', 'Data Entry', 'Data Science',
+  'Database Management', 'Digital Marketing', 'E-commerce', 'Email Marketing',
+  'English Communication', 'Financial Analysis', 'Figma', 'Git', 'Graphic Design',
+  'HTML/CSS', 'Java', 'JavaScript', 'Leadership', 'Machine Learning',
+  'Microsoft Excel', 'Microsoft Office', 'Node.js', 'Payroll', 'Photography',
+  'Power BI', 'Presentation Skills', 'Project Management', 'Python', 'Recruitment',
+  'Research', 'Sales', 'Search Engine Optimization', 'Social Media Marketing',
+  'SQL', 'Tally', 'Teaching', 'Team Management', 'UI/UX Design', 'Video Editing',
+  'WordPress', 'Writing',
 ]
 export const currencies = [...new Set(['INR', ...Intl.supportedValuesOf('currency')])]
 export const timeZones = [...new Set(['Asia/Kolkata', 'UTC', ...Intl.supportedValuesOf('timeZone')])]

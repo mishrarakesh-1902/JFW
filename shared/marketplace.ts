@@ -221,7 +221,7 @@ export const applicationInput = z.strictObject({
   name: short.optional(),
   phone: z
     .string()
-    .regex(/^\+[1-9]\d{6,14}$/)
+    .regex(/^(?:\+91)?[6-9]\d{9}$/)
     .optional(),
   location: short.optional(),
   headline: short.optional(),

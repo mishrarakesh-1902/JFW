@@ -38,7 +38,8 @@ import {
 export const email = z.string().trim().toLowerCase().pipe(z.email().max(254))
 export const phone = z
   .string()
-  .regex(/^\+[1-9]\d{6,14}$/, 'Enter an international phone number.')
+  .regex(/^(?:\+91)?[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number.')
+const referralSource = z.string().trim().max(120).optional()
 export const password = z
   .string()
   .min(minPasswordLength)
@@ -52,6 +53,7 @@ const registration = z.object({
   phone,
   password,
   confirmPassword: z.string(),
+  referralSource,
   accept: z.literal(true),
 })
 const reset = z.object({
@@ -211,7 +213,8 @@ for (const [path, role] of Object.entries(roles))
         firstName: data.firstName,
         lastName: data.lastName,
         email: data.email,
-        phone: data.phone,
+        phone: data.phone.replace(/^\+91/, ''),
+        referralSource: data.referralSource,
         role,
         passwordHash,
         termsAt: new Date(),

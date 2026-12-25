@@ -42,7 +42,7 @@ services:
       LOCAL_UPLOAD_DIR: /app/backend/.private
     volumes:
       - type: bind
-        source: /srv/jobsforwomen/resumes
+        source: ./srv/jobsforwomen/resumes
         target: /app/backend/.private
         bind:
           create_host_path: false

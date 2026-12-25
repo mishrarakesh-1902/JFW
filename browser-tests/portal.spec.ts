@@ -33,7 +33,7 @@ test('a published job travels from recruiter to candidate tracker and back to th
     firstName: 'Candidate',
     lastName: 'Test',
     email: 'market-seeker@example.com',
-    phone: '+919876543210',
+    phone: '9876543210',
     role: 'JOB_SEEKER',
     verifiedAt: new Date(),
     passwordHash,
@@ -499,9 +499,7 @@ test('mobile signup navigation, email verification, onboarding drafts, and works
   await expect(
     page.getByRole('heading', { name: 'Create your candidate account' }),
   ).toBeVisible()
-  await expect(page.getByLabel('Mobile number with country code')).toHaveValue(
-    '+91',
-  )
+  await expect(page.getByLabel('Mobile number')).toHaveValue('')
   const password = page.locator('input[name="password"]')
   const lengthError = page.getByText('Use at least 6 characters and at most 72 bytes.')
   await password.fill('abcde')
@@ -514,7 +512,7 @@ test('mobile signup navigation, email verification, onboarding drafts, and works
       firstName: 'Browser',
       lastName: 'Candidate',
       email: address,
-      phone: '+919876543210',
+      phone: '9876543210',
       password: 'abcdef',
       confirmPassword: 'abcdef',
       accept: true,
